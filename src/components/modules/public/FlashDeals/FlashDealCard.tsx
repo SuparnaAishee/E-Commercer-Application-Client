@@ -66,18 +66,16 @@ export const FlashDealCard = ({ product }: Props) => {
   return (
     <article className="group relative overflow-hidden rounded-2xl bg-white ring-1 ring-gray-100 hover:ring-orange-200 hover:-translate-y-1 hover:shadow-[0_30px_60px_-30px_rgba(255,140,0,0.45)] transition-all">
       <Link href={`/products/${product.id}`} className="block">
-        <div className="relative aspect-square overflow-hidden bg-gray-50">
+        <div className="relative aspect-square overflow-hidden bg-[#f5f5f3]">
           {product.images?.[0] && (
             <Image
               src={product.images[0]}
               alt={product.name}
               fill
               sizes="(max-width: 768px) 50vw, 25vw"
-              className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+              className="object-contain p-6 mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.04]"
             />
           )}
-
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/45 pointer-events-none" />
 
           {discount > 0 && (
             <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-rose-600 text-white text-xs font-semibold px-2.5 py-1 shadow-md">

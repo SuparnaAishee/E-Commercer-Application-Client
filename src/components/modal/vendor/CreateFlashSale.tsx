@@ -44,7 +44,7 @@ export default function CreateFlashSale() {
   );
   const [images, setImages] = useState<File[]>([]);
   const { mutate: createProduct, isPending, isSuccess } = useCreateProduct();
-  const { data: categories } = useGetAllCategory([]);
+  const { data: categories } = useGetAllCategory([{ name: "limit", value: 100 }]);
   const {
     handleSubmit,
     register,

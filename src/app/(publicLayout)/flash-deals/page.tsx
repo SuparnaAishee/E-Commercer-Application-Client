@@ -192,14 +192,14 @@ const FlashDealsPage = () => {
                   <div className="absolute top-4 left-4 z-10 grid place-items-center bg-rose-500 text-white text-xs font-bold w-16 h-16 rounded-full rotate-[-8deg] shadow-lg ring-4 ring-rose-300/40">
                     −{featured.discount_percentage ?? 0}%
                   </div>
-                  <div className="aspect-square rounded-2xl overflow-hidden bg-white/10">
+                  <div className="aspect-square rounded-2xl overflow-hidden bg-[#f5f5f3]">
                     {featured.images?.[0] && (
                       <Image
                         src={featured.images[0]}
                         alt={featured.name}
                         width={600}
                         height={600}
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        className="w-full h-full object-contain p-8 mix-blend-multiply transition-transform duration-500 group-hover:scale-105"
                       />
                     )}
                   </div>

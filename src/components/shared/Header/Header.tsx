@@ -1,12 +1,13 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { ChangeEvent, useEffect, useState } from "react";
+import { ChangeEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ChevronDown, Menu, Search as SearchIcon } from "lucide-react";
 import { useUser } from "@/src/context/user.provider";
 import { useGetAllCategory } from "@/src/hooks/category";
+import { STUDIO_IMAGE_PREFIX } from "@/src/constants/collections";
 import AccountDropdown from "./AccountDropdown";
 import CartDropdown from "./CartDropdown";
 import MenuDropdown from "./MenuDropdoen";
@@ -30,7 +31,23 @@ const MainHeader = () => {
   const pathname = usePathname();
   const router = useRouter();
   const { user } = useUser();
-  const { data: categories } = useGetAllCategory([]);
+  const { data: categoriesData } = useGetAllCategory([
+    { name: "limit", value: 100 },
+  ]);
+  // Only categories with products on the storefront, alphabetically.
+  const categories = useMemo(
+    () => ({
+      data: (categoriesData?.data ?? [])
+        .filter((c) =>
+          (
+            (c as unknown as { products?: { images?: string[] }[] }).products ??
+            []
+          ).some((p) => p.images?.[0]?.startsWith(STUDIO_IMAGE_PREFIX)),
+        )
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    }),
+    [categoriesData],
+  );
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [highlightedLink, setHighlightedLink] = useState<string | null>(null);
