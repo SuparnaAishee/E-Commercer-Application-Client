@@ -1,75 +1,60 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { Truck, Headphones, RefreshCw, ShieldCheck } from "lucide-react";
+import { Truck, Headphones, RefreshCw, ShieldCheck, Sparkle } from "lucide-react";
 
 const BENEFITS = [
-  {
-    title: "Free Shipping",
-    subtitle: "On all orders over $50",
-    Icon: Truck,
-  },
-  {
-    title: "24/7 Support",
-    subtitle: "Reach us anytime",
-    Icon: Headphones,
-  },
-  {
-    title: "30-Day Returns",
-    subtitle: "Hassle-free guarantee",
-    Icon: RefreshCw,
-  },
-  {
-    title: "Secure Payments",
-    subtitle: "100% protected checkout",
-    Icon: ShieldCheck,
-  },
+  { title: "Free shipping", subtitle: "on orders over $50", Icon: Truck },
+  { title: "24/7 support", subtitle: "real people, anytime", Icon: Headphones },
+  { title: "30-day returns", subtitle: "no questions asked", Icon: RefreshCw },
+  { title: "Secure payments", subtitle: "100% protected checkout", Icon: ShieldCheck },
 ] as const;
 
+// A slim, endlessly scrolling ticker instead of a second banner.
 const Benefits = () => {
-  return (
-    <section className="pt-5 pb-12 md:pb-16 px-4 md:px-6 lg:px-8">
-      <div className="container mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          viewport={{ once: true }}
-          className="grid grid-cols-2 lg:grid-cols-4 overflow-hidden rounded-3xl bg-white ring-1 ring-orange-100/80 shadow-[0_24px_48px_-32px_rgba(255,140,0,0.35)]"
-        >
-          {BENEFITS.map((benefit, i) => (
-            <motion.div
-              key={benefit.title}
-              initial={{ opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.1 + i * 0.07 }}
-              viewport={{ once: true }}
-              className={`group relative flex items-center gap-4 px-5 py-5 md:px-6 md:py-6 transition-colors duration-300 hover:bg-gradient-to-br hover:from-orange-50 hover:to-amber-50/40 ${
-                i < 2 ? "border-b border-orange-100/70 lg:border-b-0" : ""
-              } ${i % 2 === 0 ? "border-r border-orange-100/70" : ""} ${
-                i === 1 ? "lg:border-r lg:border-orange-100/70" : ""
-              }`}
-            >
-              {/* Accent bar that grows in on hover */}
-              <span className="absolute left-0 top-1/2 h-0 w-[3px] -translate-y-1/2 rounded-r-full bg-gradient-to-b from-orange-500 to-amber-400 transition-all duration-300 group-hover:h-10" />
+  // Repeat enough to overfill wide screens; rendered twice for a seamless loop.
+  const run = [...BENEFITS, ...BENEFITS];
 
-              <div className="relative flex-shrink-0">
-                <div className="absolute inset-0 rounded-2xl bg-orange-400/40 blur-md opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-                <div className="relative grid place-items-center h-12 w-12 rounded-2xl bg-gradient-to-br from-orange-50 to-amber-100 text-orange-600 ring-1 ring-orange-200/70 transition-all duration-300 group-hover:from-orange-500 group-hover:to-amber-400 group-hover:text-white group-hover:ring-transparent group-hover:-translate-y-0.5">
-                  <benefit.Icon size={20} strokeWidth={2} />
+  return (
+    <section
+      aria-label="Shopping benefits"
+      className="group relative overflow-hidden border-y border-orange-100 bg-gray-950 py-4"
+    >
+      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-gradient-to-r from-gray-950 to-transparent" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-24 bg-gradient-to-l from-gray-950 to-transparent" />
+
+      {/* Screen readers get the list once; the ticker is decorative. */}
+      <ul className="sr-only">
+        {BENEFITS.map((b) => (
+          <li key={b.title}>
+            {b.title} {b.subtitle}
+          </li>
+        ))}
+      </ul>
+
+      <div
+        aria-hidden
+        className="flex w-max animate-marquee group-hover:[animation-play-state:paused] motion-reduce:animate-none"
+      >
+        {[0, 1].map((copy) => (
+          <div key={copy} className="flex shrink-0 items-center">
+            {run.map((b, i) => (
+              <div key={`${copy}-${i}`} className="flex items-center">
+                <div className="flex items-center gap-3 px-8">
+                  <span className="grid place-items-center h-9 w-9 rounded-xl bg-gradient-to-br from-orange-500 to-amber-400 text-white shadow-[0_6px_16px_-6px_rgba(255,140,0,0.8)]">
+                    <b.Icon size={16} strokeWidth={2.25} />
+                  </span>
+                  <span className="whitespace-nowrap text-sm font-semibold text-white">
+                    {b.title}
+                  </span>
+                  <span className="whitespace-nowrap text-sm text-gray-400">
+                    {b.subtitle}
+                  </span>
                 </div>
+                <Sparkle size={14} className="shrink-0 text-orange-400/70 fill-orange-400/70" />
               </div>
-              <div className="min-w-0">
-                <h3 className="font-semibold text-gray-900 text-sm md:text-[15px] tracking-tight">
-                  {benefit.title}
-                </h3>
-                <p className="text-xs md:text-[13px] text-gray-500 mt-0.5">
-                  {benefit.subtitle}
-                </p>
-              </div>
-            </motion.div>
-          ))}
-        </motion.div>
+            ))}
+          </div>
+        ))}
       </div>
     </section>
   );

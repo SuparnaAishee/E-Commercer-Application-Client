@@ -21,9 +21,16 @@ export default {
         shimmer: {
           "100%": { transform: "translateX(100%)" },
         },
+        // Infinite ticker: content is rendered twice, so -50% loops seamlessly.
+        marquee: {
+          "0%": { transform: "translateX(0)" },
+          "100%": { transform: "translateX(-50%)" },
+        },
       },
       animation: {
         shimmer: "shimmer 1.6s infinite",
+        marquee: "marquee 40s linear infinite",
+        "marquee-fast": "marquee 22s linear infinite",
       },
     },
   },
