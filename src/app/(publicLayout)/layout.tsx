@@ -5,7 +5,7 @@ import React from "react";
 
 const layout = ({ children }: IChildren) => {
   return (
-    <div className="relative flex flex-col h-screen">
+    <div className="relative flex min-h-screen flex-col">
       <Navbar />
       <main className="flex-grow px-2 lg:px-0">{children}</main>
       <Footer />

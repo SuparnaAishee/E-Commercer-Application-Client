@@ -1,10 +1,10 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { ChangeEvent, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { ChevronDown, Menu, Search as SearchIcon } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { Menu, Search as SearchIcon, X } from "lucide-react";
 import { useUser } from "@/src/context/user.provider";
 import { useGetAllCategory } from "@/src/hooks/category";
 import { STUDIO_IMAGE_PREFIX } from "@/src/constants/collections";
@@ -17,10 +17,12 @@ import Comparison from "@/src/components/modal/Comparison";
 import CartDrawer from "./CartDrawer";
 import Search from "./Search";
 import NotificationBell from "./NotificationBell";
+import CategoryMenu, { categoryHref, type NavCategory } from "./CategoryMenu";
 
 const NAV_LINKS = [
   { name: "Home", path: "/" },
-  { name: "Shops", path: "/products" },
+  { name: "Products", path: "/products" },
+  { name: "Shops", path: "/shops" },
   { name: "Viewed Products", path: "/recent-products" },
   { name: "About Us", path: "/about" },
   { name: "Support", path: "/support" },
@@ -29,23 +31,20 @@ const NAV_LINKS = [
 
 const MainHeader = () => {
   const pathname = usePathname();
-  const router = useRouter();
   const { user } = useUser();
   const { data: categoriesData } = useGetAllCategory([
     { name: "limit", value: 100 },
   ]);
   // Only categories with products on the storefront, alphabetically.
-  const categories = useMemo(
-    () => ({
-      data: (categoriesData?.data ?? [])
+  const categories = useMemo<NavCategory[]>(
+    () =>
+      ((categoriesData?.data ?? []) as unknown as NavCategory[])
         .filter((c) =>
-          (
-            (c as unknown as { products?: { images?: string[] }[] }).products ??
-            []
-          ).some((p) => p.images?.[0]?.startsWith(STUDIO_IMAGE_PREFIX)),
+          (c.products ?? []).some((p) =>
+            p.images?.[0]?.startsWith(STUDIO_IMAGE_PREFIX),
+          ),
         )
         .sort((a, b) => a.name.localeCompare(b.name)),
-    }),
     [categoriesData],
   );
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -59,10 +58,8 @@ const MainHeader = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const handleCategoryChange = (e: ChangeEvent<HTMLSelectElement>) => {
-    const { value } = e.target;
-    router.push(value ? `/products?category=${value}` : `/products`);
-  };
+  // Close the mobile menu after navigating.
+  useEffect(() => setIsMenuOpen(false), [pathname]);
 
   return (
     <nav
@@ -81,46 +78,15 @@ const MainHeader = () => {
           <button
             onClick={() => setIsMenuOpen(!isMenuOpen)}
             aria-label="Toggle menu"
-            className="lg:hidden text-gray-700 hover:text-orange-500"
+            aria-expanded={isMenuOpen}
+            className="lg:hidden order-last ml-3 text-gray-700 hover:text-orange-500"
           >
-            <Menu className="h-6 w-6" />
+            {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
 
-          <div className="relative group hidden lg:block">
-            <button className="flex items-center space-x-2 bg-white text-black px-4 py-2 border rounded-md hover:bg-orange-400 transition duration-200">
-              <Menu className="h-5 w-5" />
-              <span>Categories</span>
-              <ChevronDown className="h-4 w-4" />
-            </button>
-            <div className="absolute left-0 top-full w-56 bg-white shadow-lg rounded-b-md border border-gray-200 hidden group-hover:block z-10">
-              <div className="py-2">
-                {categories?.data?.map((category) => (
-                  <Link
-                    key={category?.id}
-                    href={`/products?category=${category?.id}`}
-                    className="block px-4 py-2 text-gray-700 hover:bg-orange-50 hover:text-orange-500"
-                  >
-                    {category?.name}
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="lg:hidden flex items-center">
-            <select
-              onChange={handleCategoryChange}
-              aria-label="Select category"
-              className="text-gray-700 bg-white border border-gray-300 rounded px-2 py-1 text-sm"
-            >
-              <option value="">Select Category</option>
-              {categories?.data?.map((category) => (
-                <option key={category?.id} value={category?.id}>
-                  {category?.name}
-                </option>
-              ))}
-            </select>
-          </div>
+          <Suspense fallback={null}>
+            <CategoryMenu categories={categories} />
+          </Suspense>
 
           <ul className="hidden lg:flex items-center space-x-6 ml-8">
             {NAV_LINKS.map((link) => (
@@ -204,6 +170,24 @@ const MainHeader = () => {
         {isMenuOpen && (
           <div className="lg:hidden mt-4 space-y-3">
             <Search />
+            {categories.length > 0 && (
+              <div>
+                <p className="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-gray-400">
+                  Categories
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {categories.map((c) => (
+                    <Link
+                      key={c.id}
+                      href={categoryHref(c.name)}
+                      className="rounded-full bg-gray-50 px-3 py-1.5 text-sm text-gray-700 ring-1 ring-gray-200 hover:bg-orange-50 hover:text-orange-600 hover:ring-orange-200 transition"
+                    >
+                      {c.name}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
             <ul className="space-y-2">
               {NAV_LINKS.map((link) => (
                 <li key={link.path}>

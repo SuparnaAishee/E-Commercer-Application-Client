@@ -4,23 +4,25 @@ import TopHeader from "./TopHeader";
 import HeadlineSlider from "./headlineSliders";
 import AnnouncementBar from "./AnnoucementBar";
 import MainHeader from "./Header";
+import HeaderHeight from "./HeaderHeight";
 
 export const Navbar = () => {
   return (
-    <div className="sticky top-0 z-50 shadow-sm bg-white">
-      {/* Each section is now in its own div to prevent overlapping */}
-      <div className="border-b border-gray-200">
+    <>
+      {/* Promo strips scroll away; the logo/search row and menu stay pinned. */}
+      <div className="border-b border-gray-200 bg-white">
         <AnnouncementBar />
       </div>
-      <div className="border-b border-gray-200">
+      <div className="border-b border-gray-200 bg-white">
         <HeadlineSlider />
       </div>
-      <div>
+      <div id="site-header" className="sticky top-0 z-50 bg-white shadow-sm">
+        <HeaderHeight targetId="site-header" />
         <TopHeader />
+        <div className="border-t border-gray-200">
+          <MainHeader />
+        </div>
       </div>
-      <div className="border-t border-gray-200">
-        <MainHeader />
-      </div>
-    </div>
+    </>
   );
 };
