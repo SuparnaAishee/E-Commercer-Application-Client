@@ -36,7 +36,7 @@ export default function CreateProduct() {
   const [images, setImages] = useState<File[]>([]);
   const { mutate: createProduct, isPending, isSuccess } = useCreateProduct();
   const queryClient = useQueryClient();
-  const { data: categories } = useGetAllCategory([]);
+  const { data: categories } = useGetAllCategory([{ name: "limit", value: 100 }]);
   const {
     handleSubmit,
     register,
@@ -361,7 +361,7 @@ export default function CreateProduct() {
 //   const [images, setImages] = useState<File[]>([]);
 //   const { mutate: createProduct, isPending, isSuccess } = useCreateProduct();
 //   const queryClient = useQueryClient();
-//   const { data: categories } = useGetAllCategory([]);
+//   const { data: categories } = useGetAllCategory([{ name: "limit", value: 100 }]);
 //   const { handleSubmit, register, reset } = useForm();
 
 //   const handleUpdateProduct: SubmitHandler<FieldValues> = (values) => {

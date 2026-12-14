@@ -25,6 +25,7 @@ import { useProduct } from "@/src/context/product.provider";
 import { useGetAllCategory } from "@/src/hooks/category";
 import { useGetAllProducts } from "@/src/hooks/product";
 import FilterPanel from "@/src/components/modules/public/Products/FilterPanel";
+import { STUDIO_IMAGE_PREFIX } from "@/src/constants/collections";
 
 const PAGE_SIZE = 12;
 type SortOrder = "" | "asc" | "desc" | "newest" | "rating";
@@ -66,6 +67,8 @@ const ProductPage = () => {
       }
       return next;
     });
+    // Highlight the category or collection the link pointed at.
+    if (urlCategory) setSelectedCategory(urlCategory);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [urlSearchTerm, urlCategory]);
 
@@ -86,9 +89,21 @@ const ProductPage = () => {
 
   const { data: products, isLoading: productsLoading } =
     useGetAllProducts(query);
-  const { data: categories, isLoading: categoriesLoading } = useGetAllCategory(
-    [],
-  );
+  const { data: categoriesData, isLoading: categoriesLoading } =
+    useGetAllCategory([{ name: "limit", value: 100 }]);
+
+  // List every category that has products on the storefront (the API pages
+  // categories 10 at a time by default, and hides non-studio products).
+  const categories = useMemo(() => {
+    const list = (categoriesData?.data ?? []).filter((c) =>
+      ((c as unknown as { products?: { images?: string[] }[] }).products ?? []).some(
+        (p) => p.images?.[0]?.startsWith(STUDIO_IMAGE_PREFIX),
+      ),
+    );
+    return {
+      data: [...list].sort((a, b) => a.name.localeCompare(b.name)),
+    };
+  }, [categoriesData]);
 
   // Apply remaining client-side filters (in-stock, min rating, sort)
   const visibleProducts = useMemo(() => {
@@ -462,11 +477,11 @@ const ProductPage = () => {
                       </div>
                     </div>
                     {featuredItem.images?.[0] && (
-                      <div className="hidden md:block w-40 h-40 lg:w-48 lg:h-48 rounded-2xl overflow-hidden ring-4 ring-white/20 shadow-2xl">
+                      <div className="hidden md:block w-40 h-40 lg:w-48 lg:h-48 rounded-2xl overflow-hidden ring-4 ring-white/20 shadow-2xl bg-[#f5f5f3]">
                         <img
                           src={featuredItem.images[0]}
                           alt={featuredItem.name}
-                          className="w-full h-full object-cover"
+                          className="w-full h-full object-contain p-4 mix-blend-multiply"
                         />
                       </div>
                     )}

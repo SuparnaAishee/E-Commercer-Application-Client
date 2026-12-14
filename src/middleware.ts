@@ -47,6 +47,7 @@ const publicRoutes = new Set([
   "/",
   "/products",
   "/flash-deals",
+  "/shops",
   "/recent-products",
   "/support",
   "/about",

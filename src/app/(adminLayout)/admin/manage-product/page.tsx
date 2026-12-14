@@ -83,6 +83,8 @@ const ManageProduct = () => {
     { name: "limit", value: limit },
     { name: "page", value: page },
     { name: "search", value: searchQuery },
+    // Admin sees every product, including ones hidden from the storefront.
+    { name: "includeAll", value: true },
   ]);
 
   const { mutate: deleteProduct } = useDeleteProduct();

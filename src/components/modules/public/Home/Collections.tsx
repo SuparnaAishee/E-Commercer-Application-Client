@@ -2,10 +2,19 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { useGetAllProducts } from "@/src/hooks/product";
 import type { IProduct } from "@/src/types";
+import {
+  collectionHref,
+  getCollection,
+  type CollectionGroup,
+} from "@/src/constants/collections";
+
+const inCollection = (group: CollectionGroup) => (p: IProduct) =>
+  group.categories.includes(p.category?.name ?? "");
 
 type CollectionDef = {
   key: string;
@@ -16,6 +25,8 @@ type CollectionDef = {
   match: (p: IProduct) => boolean;
   surface: string;
   textOnDark?: boolean;
+  // Product names to show first, in this order.
+  featured?: string[];
 };
 
 const COLLECTIONS: CollectionDef[] = [
@@ -24,54 +35,98 @@ const COLLECTIONS: CollectionDef[] = [
     eyebrow: "Tech & gear",
     title: "For deep-work mornings",
     subtitle: "Laptops, headphones, and the desk basics that get you in flow.",
-    href: "/products?category=electronics",
-    match: (p) =>
-      ["Electronics", "Computers & Laptops", "Audio & Headphones"].includes(
-        p.category?.name ?? "",
-      ),
+    href: collectionHref(getCollection("tech")),
+    match: inCollection(getCollection("tech")),
     surface: "from-gray-900 to-gray-800",
     textOnDark: true,
+    featured: [
+      "Apple MacBook Pro 14 Inch Space Grey",
+      "Apple AirPods Max Silver",
+      "iPhone 13 Pro",
+      "Apple Watch Series 4 Gold",
+    ],
   },
   {
     key: "home",
-    eyebrow: "Home & kitchen",
+    eyebrow: "Home & living",
     title: "Cozy home picks",
     subtitle: "Small upgrades that make the space feel intentional.",
-    href: "/products?category=home-kitchen",
-    match: (p) => p.category?.name === "Home & Kitchen",
+    href: collectionHref(getCollection("home")),
+    match: inCollection(getCollection("home")),
     surface: "from-orange-100 via-amber-50 to-rose-50",
+    featured: [
+      "Annibale Colombo Sofa",
+      "Table Lamp",
+      "Bedside Table African Cherry",
+      "House Showpiece Plant",
+    ],
   },
   {
     key: "beauty",
     eyebrow: "Beauty & wellness",
     title: "Glow this season",
-    subtitle: "Skincare and self-care, hand-picked.",
-    href: "/products?category=beauty",
-    match: (p) =>
-      ["Beauty & Personal Care", "Health & Wellness"].includes(
-        p.category?.name ?? "",
-      ),
+    subtitle: "Signature scents from the houses you love.",
+    href: collectionHref(getCollection("beauty")),
+    match: inCollection(getCollection("beauty")),
     surface: "from-rose-100 via-orange-50 to-amber-50",
+    featured: [
+      "Gucci Bloom Eau de",
+      "Chanel Coco Noir Eau De",
+      "Dior J'adore",
+      "Dolce Shine Eau de",
+    ],
   },
   {
     key: "active",
     eyebrow: "Sports & outdoors",
     title: "Stay active",
     subtitle: "Gear up for the run, ride, or weekend trail.",
-    href: "/products?category=sports",
-    match: (p) => p.category?.name === "Sports & Outdoor",
+    href: collectionHref(getCollection("active")),
+    match: inCollection(getCollection("active")),
     surface: "from-orange-500 to-amber-500",
     textOnDark: true,
+    featured: ["Tennis Racket", "Iron Golf", "Baseball Glove", "Basketball"],
   },
 ];
 
+// SVGs are rejected by next/image by default, so skip them as thumbnails.
+const hasUsableImage = (p: IProduct) => {
+  const src = p.images?.[0];
+  return !!src && !/\.svg($|\?)/i.test(src);
+};
+
+// dummyjson images are clean, isolated product shots that suit the small
+// thumbnails; images from other hosts are often busy packaging photos.
+const isStudioShot = (p: IProduct) => /cdn\.dummyjson\.com/.test(p.images?.[0] ?? "");
+
+// Featured products first (in listed order), then studio shots, then the rest.
+const rank = (p: IProduct, featured: string[] = []) => {
+  const i = featured.indexOf(p.name);
+  if (i !== -1) return i;
+  return featured.length + (isStudioShot(p) ? 0 : 1);
+};
+
 const Collections = () => {
+  // Fetch the whole catalog: with a smaller limit, whole categories can fall
+  // outside the first page and leave a tile empty.
   const { data: products } = useGetAllProducts([
-    { name: "limit", value: 200 },
+    { name: "limit", value: 1000 },
   ]);
 
+  // Products whose thumbnail failed to load; they're swapped for the next match.
+  const [failed, setFailed] = useState<Set<string>>(() => new Set());
+  const markFailed = (id: string) =>
+    setFailed((prev) => (prev.has(id) ? prev : new Set(prev).add(id)));
+
   const tiles = COLLECTIONS.map((collection) => {
-    const items = (products?.data ?? []).filter(collection.match).slice(0, 4);
+    const items = (products?.data ?? [])
+      .filter((p: IProduct) => collection.match(p) && hasUsableImage(p))
+      .filter((p: IProduct) => !failed.has(p.id))
+      .sort(
+        (a: IProduct, b: IProduct) =>
+          rank(a, collection.featured) - rank(b, collection.featured),
+      )
+      .slice(0, 4);
     return { ...collection, items };
   });
 
@@ -147,7 +202,7 @@ const Collections = () => {
                     {tile.items.map((product) => (
                       <div
                         key={product.id}
-                        className="relative aspect-square rounded-xl bg-white/85 ring-1 ring-white/40 backdrop-blur-sm overflow-hidden p-2"
+                        className="relative aspect-square rounded-xl bg-white ring-1 ring-white/40 overflow-hidden"
                       >
                         {product.images?.[0] && (
                           <Image
@@ -155,7 +210,8 @@ const Collections = () => {
                             alt={product.name}
                             fill
                             sizes="120px"
-                            className="object-cover transition-transform duration-500 group-hover:scale-110"
+                            onError={() => markFailed(product.id)}
+                            className="object-contain p-2 mix-blend-multiply transition-transform duration-500 group-hover:scale-110"
                           />
                         )}
                       </div>

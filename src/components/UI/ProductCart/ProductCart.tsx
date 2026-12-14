@@ -186,11 +186,11 @@ const ProductCart = ({ product }: { product: IProduct }) => {
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      <div className="relative h-60 overflow-hidden bg-gradient-to-br from-gray-50 to-orange-50/40 p-4">
+      <div className="relative h-60 overflow-hidden bg-[#f5f5f3] p-6">
         <Image
           height={400}
           width={400}
-          className={`object-contain w-full h-full transition-transform duration-700 ease-out ${
+          className={`object-contain w-full h-full mix-blend-multiply transition-transform duration-700 ease-out ${
             isHovered ? "scale-110" : "scale-100"
           }`}
           src={product.images?.[0] || "/placeholder.svg"}

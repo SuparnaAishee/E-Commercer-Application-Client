@@ -28,7 +28,7 @@ const ProductGallery = ({
 
   return (
     <div className="space-y-6">
-      <div className="relative overflow-hidden rounded-2xl bg-gray-100 aspect-square">
+      <div className="relative overflow-hidden rounded-2xl bg-[#f5f5f3] aspect-square">
         <AnimatePresence mode="wait">
           <motion.div
             key={activeImg}
@@ -42,7 +42,7 @@ const ProductGallery = ({
               src={safeImages[activeImg]}
               alt={productName}
               fill
-              className="object-cover hover:scale-110 transition-transform duration-500"
+              className="object-contain p-10 mix-blend-multiply hover:scale-110 transition-transform duration-500"
               priority
             />
 
@@ -80,7 +80,7 @@ const ProductGallery = ({
             key={index}
             onClick={() => setActiveImg(index)}
             aria-label={`Show image ${index + 1}`}
-            className={`relative min-w-[80px] h-20 rounded-lg overflow-hidden border-2 transition-all ${
+            className={`relative min-w-[80px] h-20 rounded-lg overflow-hidden border-2 bg-[#f5f5f3] transition-all ${
               activeImg === index
                 ? "border-primary ring-2 ring-primary/30"
                 : "border-gray-200"
@@ -90,7 +90,7 @@ const ProductGallery = ({
               src={image || "/placeholder.svg"}
               alt={`Thumbnail ${index + 1}`}
               fill
-              className="object-cover"
+              className="object-contain p-1.5 mix-blend-multiply"
             />
           </button>
         ))}

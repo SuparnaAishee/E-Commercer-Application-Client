@@ -1,7 +1,11 @@
 "use client";
 
 import { Slider } from "@nextui-org/react";
-import { RefreshCw, Star, Tag } from "lucide-react";
+import { Layers, RefreshCw, Star, Tag } from "lucide-react";
+import {
+  COLLECTION_GROUPS,
+  collectionCategoryParam,
+} from "@/src/constants/collections";
 import type { ICategory } from "@/src/types";
 
 type Props = {
@@ -55,6 +59,30 @@ export const FilterPanel = ({
 }: Props) => {
   return (
     <div className="space-y-0">
+      <Section title="Collections" icon={<Layers size={13} />}>
+        <div className="grid grid-cols-2 gap-2">
+          {COLLECTION_GROUPS.map((group) => {
+            const value = collectionCategoryParam(group);
+            const active = selectedCategory === value;
+            return (
+              <button
+                key={group.key}
+                type="button"
+                onClick={() => onCategoryChange(value)}
+                aria-pressed={active}
+                className={`text-left text-xs font-medium rounded-xl px-3 py-2.5 ring-1 transition ${
+                  active
+                    ? "bg-gradient-to-br from-orange-500 to-amber-400 text-white ring-transparent shadow-[0_8px_20px_-8px_rgba(255,140,0,0.7)]"
+                    : "bg-orange-50/60 text-gray-800 ring-orange-100 hover:bg-orange-100/70"
+                }`}
+              >
+                {group.label}
+              </button>
+            );
+          })}
+        </div>
+      </Section>
+
       <Section title="Categories" icon={<Tag size={13} />}>
         {categoriesLoading ? (
           <div className="space-y-2">

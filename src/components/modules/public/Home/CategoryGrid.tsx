@@ -20,13 +20,21 @@ const CategoryGrid = () => {
   ]);
 
   const sorted = useMemo<CategoryItem[]>(() => {
+    // Count only products the storefront lists: the API hides products
+    // without a studio photo (cdn.dummyjson.com), so match that here and
+    // drop categories left with nothing to show.
     const list = (categoriesData?.data ?? []).map((c) => ({
       id: c.id,
       name: c.name,
       image: c.image,
-      productCount: (c as unknown as { products?: unknown[] }).products?.length ?? 0,
+      productCount: (
+        (c as unknown as { products?: { images?: string[] }[] }).products ?? []
+      ).filter((p) => p.images?.[0]?.startsWith("https://cdn.dummyjson.com/"))
+        .length,
     }));
-    return list.sort((a, b) => b.productCount - a.productCount);
+    return list
+      .filter((c) => c.productCount > 0)
+      .sort((a, b) => b.productCount - a.productCount);
   }, [categoriesData]);
 
   const [hero, ...rest] = sorted;
