@@ -62,7 +62,7 @@ const AnimatedAnnouncementBar = () => {
             </div>
 
             <a
-              href="/collection/summer"
+              href="/products"
               className="group bg-white text-purple-600 hover:bg-purple-700 hover:text-white px-3 py-1 rounded-full text-sm font-medium transition-all duration-300 flex items-center"
             >
               Explore

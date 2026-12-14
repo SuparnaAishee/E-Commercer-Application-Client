@@ -427,12 +427,12 @@ const Footer = () => {
                     transition={{ duration: 0.3 }}
                   >
                     {[
-                      { href: "/orders", label: "Orders" },
-                      { href: "/wishlist", label: "Wishlist" },
-                      { href: "/track-order", label: "Track Order" },
-                      { href: "/manage-account", label: "Manage Account" },
-                      { href: "/return-order", label: "Return Order" },
-                      { href: "/help-center", label: "Help Center" },
+                      { href: "/account/order-history", label: "Orders" },
+                      { href: "/account/wishlist", label: "Wishlist" },
+                      { href: "/account/order-history", label: "Track Order" },
+                      { href: "/account", label: "Manage Account" },
+                      { href: "/account/order-history", label: "Return Order" },
+                      { href: "/support", label: "Help Center" },
                     ].map((link, index) => (
                       <motion.li key={index}>
                         <Link

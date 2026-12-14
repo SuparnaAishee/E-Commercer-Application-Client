@@ -267,7 +267,7 @@ const AccountDropdown = () => {
                 animate="visible"
               >
                 <Link
-                  href="/help"
+                  href="/support"
                   className="flex items-center gap-3 w-full px-3 py-2 text-sm text-gray-700 hover:bg-orange-50 rounded-md transition-colors"
                   onClick={() => setIsOpen(false)}
                 >

@@ -80,6 +80,16 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
+  // Only the dashboards and the auth pages need the checks below. Anything
+  // else (policy pages, mistyped links) passes through so Next.js can show
+  // the page or the default "coming soon" page, instead of a login redirect.
+  const isProtected = Object.values(roleBasedRoutes).some((routes) =>
+    routes.some((route) => route.test(pathname)),
+  );
+  if (!isProtected && !authRoutes.has(pathname)) {
+    return NextResponse.next();
+  }
+
   try {
     const user = await getCurrentUser();
 

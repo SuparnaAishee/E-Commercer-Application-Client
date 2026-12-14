@@ -57,7 +57,7 @@ const FlashSaleProductCard = ({ product }: FlashSaleProductCardProps) => {
   return (
     <Card
       as={Link}
-      href={`/product/${product.id}`}
+      href={`/products/${product.id}`}
       className="overflow-hidden rounded-lg shadow-lg bg-gradient-to-br from-yellow-400 to-red-500"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}

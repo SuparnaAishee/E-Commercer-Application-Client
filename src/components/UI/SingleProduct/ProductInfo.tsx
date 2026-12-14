@@ -132,7 +132,7 @@ const ProductInfo = ({ product }: ProductInfoProps) => {
               <button
                 onClick={(e) => {
                   e.preventDefault();
-                  if (product?.shop?.id) router.push(`/shop/${product.shop.id}`);
+                  if (product?.shop?.id) router.push(`/shops/${product.shop.id}`);
                 }}
                 className="text-sm text-primary hover:underline"
               >
