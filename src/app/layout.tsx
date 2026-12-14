@@ -4,7 +4,9 @@ import clsx from "clsx";
 import { Providers } from "../lib/Provider";
 import { siteConfig } from "@/src/config/site";
 import { poppins } from "@/src/config/fonts";
+import { Suspense } from "react";
 import ScrollToTop from "../components/UI/ScrollToTop/ScrollToTop";
+import RouteProgress from "../components/UI/RouteProgress/RouteProgress";
 import { getCurrentUser } from "../services/Auth";
 import type { IUser } from "../types";
 
@@ -40,6 +42,10 @@ export default async function RootLayout({
         )}
       >
         <Providers initialUser={initialUser}>
+          {/* useSearchParams needs a Suspense boundary in the root layout. */}
+          <Suspense fallback={null}>
+            <RouteProgress />
+          </Suspense>
           {children}
           <ScrollToTop />
         </Providers>

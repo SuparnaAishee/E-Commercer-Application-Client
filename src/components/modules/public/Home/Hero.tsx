@@ -68,7 +68,7 @@ export default function Hero() {
 
   return (
     <section className="w-full px-4 md:px-6 lg:px-8 py-8 md:py-12">
-      <div className="mx-auto max-w-7xl">
+      <div className="container mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-[1.6fr_1fr] gap-5 lg:gap-6">
           <div className="relative h-[340px] sm:h-[400px] md:h-[460px] lg:h-[480px] w-full overflow-hidden rounded-3xl ring-1 ring-orange-100/60 shadow-[0_24px_60px_-30px_rgba(255,165,0,0.45)]">
             {SLIDES.map((slide, index) => (
