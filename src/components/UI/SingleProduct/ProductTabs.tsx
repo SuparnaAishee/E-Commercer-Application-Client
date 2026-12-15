@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import type { IProduct } from "@/src/types";
 import DescriptionTab from "./tabs/DescriptionTab";
 import DetailsTab from "./tabs/DetailsTab";
@@ -12,39 +11,53 @@ const TABS = [
   { id: "reviews", label: "Reviews" },
 ] as const;
 
-type TabId = (typeof TABS)[number]["id"];
+export type TabId = (typeof TABS)[number]["id"];
 
 type ProductTabsProps = {
   product: IProduct;
+  activeTab: TabId;
+  onTabChange: (tab: TabId) => void;
 };
 
-const ProductTabs = ({ product }: ProductTabsProps) => {
-  const [activeTab, setActiveTab] = useState<TabId>("description");
+const ProductTabs = ({ product, activeTab, onTabChange }: ProductTabsProps) => {
+  const reviewCount = product?.reviews?.length ?? 0;
 
   return (
-    <div className="mt-16">
-      <div className="border-b">
+    <div id="product-tabs" className="mt-14 scroll-mt-[calc(var(--site-header-h,120px)+16px)]">
+      <div className="border-b" role="tablist" aria-label="Product information">
         <div className="flex overflow-x-auto">
-          {TABS.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`px-6 py-3 font-medium text-sm whitespace-nowrap border-b-2 transition-colors ${
-                activeTab === tab.id
-                  ? "border-primary text-primary"
-                  : "border-transparent text-gray-500 hover:text-gray-700"
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+          {TABS.map((tab) => {
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                role="tab"
+                aria-selected={active}
+                onClick={() => onTabChange(tab.id)}
+                className={`inline-flex items-center gap-2 whitespace-nowrap border-b-2 px-6 py-3 text-sm font-medium transition-colors ${
+                  active
+                    ? "border-primary text-primary"
+                    : "border-transparent text-gray-500 hover:text-gray-700"
+                }`}
+              >
+                {tab.label}
+                {tab.id === "reviews" && reviewCount > 0 && (
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[11px] tabular-nums ${
+                      active ? "bg-orange-100 text-orange-700" : "bg-gray-100 text-gray-500"
+                    }`}
+                  >
+                    {reviewCount}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      <div className="py-8">
-        {activeTab === "description" && (
-          <DescriptionTab description={product?.description} />
-        )}
+      <div className="py-8" role="tabpanel">
+        {activeTab === "description" && <DescriptionTab description={product?.description} />}
         {activeTab === "details" && <DetailsTab product={product} />}
         {activeTab === "reviews" && <ReviewsTab product={product} />}
       </div>

@@ -50,7 +50,10 @@ const ReviewsTab = ({ product }: Props) => {
     if (reviewCount === 0) {
       return {
         avgRating: 0,
-        distribution: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 } as Record<number, number>,
+        distribution: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 } as Record<
+          number,
+          number
+        >,
       };
     }
     const dist: Record<number, number> = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
@@ -95,27 +98,32 @@ const ReviewsTab = ({ product }: Props) => {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
       <div className="lg:col-span-1">
-        <div className="bg-gray-50 p-6 rounded-lg">
+        <div className="rounded-2xl bg-gray-50 p-6 ring-1 ring-gray-100">
           <h3 className="text-lg font-medium mb-4">Customer Reviews</h3>
 
-          <div className="flex items-center gap-2 mb-6">
-            <div className="flex">
-              {[1, 2, 3, 4, 5].map((star) => (
-                <Star
-                  key={star}
-                  className={`h-5 w-5 ${
-                    star <= Math.round(avgRating)
-                      ? "text-yellow-400 fill-yellow-400"
-                      : "text-gray-300"
-                  }`}
-                />
-              ))}
-            </div>
-            <span className="text-sm font-medium">
-              {reviewCount === 0
-                ? "No ratings yet"
-                : `${avgRating.toFixed(1)} out of 5 (${reviewCount})`}
+          <div className="mb-6 flex items-center gap-4">
+            <span className="text-5xl font-bold tabular-nums tracking-tight text-gray-900">
+              {reviewCount === 0 ? "–" : avgRating.toFixed(1)}
             </span>
+            <div>
+              <div className="flex">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <Star
+                    key={star}
+                    className={`h-5 w-5 ${
+                      star <= Math.round(avgRating)
+                        ? "text-yellow-400 fill-yellow-400"
+                        : "text-gray-300"
+                    }`}
+                  />
+                ))}
+              </div>
+              <span className="mt-1 block text-sm text-gray-500">
+                {reviewCount === 0
+                  ? "No ratings yet"
+                  : `Based on ${reviewCount} review${reviewCount === 1 ? "" : "s"}`}
+              </span>
+            </div>
           </div>
 
           <div className="space-y-2">
@@ -125,7 +133,7 @@ const ReviewsTab = ({ product }: Props) => {
                 reviewCount === 0 ? 0 : Math.round((count / reviewCount) * 100);
               return (
                 <div key={star} className="flex items-center gap-2">
-                  <span className="text-sm text-gray-500 w-8">{star} star</span>
+                  <span className="w-12 shrink-0 whitespace-nowrap text-sm text-gray-500">{star} star</span>
                   <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
                     <div
                       className="h-full bg-yellow-400 rounded-full"
@@ -229,10 +237,7 @@ const ReviewsTab = ({ product }: Props) => {
           </h3>
           {reviewCount > 0 && (
             <div className="flex items-center gap-2">
-              <label
-                htmlFor="reviews-sort"
-                className="text-xs text-gray-500"
-              >
+              <label htmlFor="reviews-sort" className="text-xs text-gray-500">
                 Sort by
               </label>
               <select
@@ -334,9 +339,18 @@ const ReviewsTab = ({ product }: Props) => {
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="grid place-items-center h-9 w-9 rounded-full bg-orange-50 text-orange-500 text-sm font-semibold">
-                      {(r.user?.name ?? "A").slice(0, 1).toUpperCase()}
-                    </div>
+                    {r.user?.profilePhoto ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={r.user.profilePhoto}
+                        alt={r.user?.name ?? "Reviewer"}
+                        className="h-9 w-9 rounded-full object-cover ring-1 ring-gray-100"
+                      />
+                    ) : (
+                      <div className="grid place-items-center h-9 w-9 rounded-full bg-orange-50 text-orange-500 text-sm font-semibold">
+                        {(r.user?.name ?? "A").slice(0, 1).toUpperCase()}
+                      </div>
+                    )}
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
                         <p className="text-sm font-semibold text-gray-900">

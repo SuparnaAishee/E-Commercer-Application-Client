@@ -94,7 +94,13 @@ const ProductPage = () => {
   }, [query]);
   const activeSearch = query.find((q) => q.name === "searchTerm")?.value as string | undefined;
 
-  const { data: products, isLoading: productsLoading } = useGetAllProducts(serverQuery);
+  const {
+    data: products,
+    isLoading: productsLoading,
+    isError: productsError,
+    refetch: refetchProducts,
+    isRefetching: retryingProducts,
+  } = useGetAllProducts(serverQuery);
   const { data: categoriesData } = useGetAllCategory([{ name: "limit", value: 100 }]);
   // Whole storefront catalogue (same query key as the home page) for pill counts.
   const { data: catalog } = useGetAllProducts([{ name: "limit", value: 1000 }]);
@@ -424,6 +430,19 @@ const ProductPage = () => {
                 ))}
               </div>
             </motion.div>
+          ) : productsError ? (
+            <div className="rounded-2xl bg-white p-12 text-center ring-1 ring-gray-100">
+              <div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-full bg-rose-50 text-rose-500">
+                <SlidersHorizontal size={22} />
+              </div>
+              <h3 className="mb-1 text-lg font-semibold text-gray-900">We couldn&apos;t load products</h3>
+              <p className="mx-auto mb-5 max-w-sm text-sm text-gray-500">
+                The store server didn&apos;t respond. Check your connection and try again.
+              </p>
+              <Button color="primary" onClick={() => refetchProducts()} isLoading={retryingProducts}>
+                Try again
+              </Button>
+            </div>
           ) : (
             <div className="rounded-2xl bg-white p-12 text-center ring-1 ring-gray-100">
               <div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-full bg-orange-50 text-orange-500">

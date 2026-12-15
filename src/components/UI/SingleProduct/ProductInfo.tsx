@@ -1,11 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button, Chip } from "@nextui-org/react";
 import {
-  Check,
+  BadgeCheck,
   CheckCircle2,
   Minus,
   Plus,
@@ -27,9 +26,10 @@ import { useState } from "react";
 
 type ProductInfoProps = {
   product: IProduct;
+  onShowReviews?: () => void;
 };
 
-const ProductInfo = ({ product }: ProductInfoProps) => {
+const ProductInfo = ({ product, onShowReviews }: ProductInfoProps) => {
   const { user, setCartOpen } = useUser();
   const router = useRouter();
   const { refetch: refetchCart } = useGetMyCartProducts();
@@ -37,6 +37,10 @@ const ProductInfo = ({ product }: ProductInfoProps) => {
 
   const [quantity, setQuantity] = useState(1);
   const [isAddedToCart, setIsAddedToCart] = useState(false);
+
+  const stock = product?.inventory ?? 0;
+  const outOfStock = stock <= 0;
+  const maxQty = Math.max(1, stock);
 
   const isOnSale = product?.isFlashSale && product?.discount_percentage > 0;
   const discountPercentage = isOnSale ? Math.round(product.discount_percentage) : 0;
@@ -104,7 +108,12 @@ const ProductInfo = ({ product }: ProductInfoProps) => {
                 ? 0
                 : reviews.reduce((s, r) => s + r.rating, 0) / count;
             return (
-              <>
+              <button
+                type="button"
+                onClick={onShowReviews}
+                className="group inline-flex items-center gap-2"
+                aria-label={count ? `Rated ${avg.toFixed(1)} out of 5, read ${count} reviews` : "No reviews yet"}
+              >
                 <div className="flex">
                   {[1, 2, 3, 4, 5].map((star) => (
                     <Star
@@ -117,12 +126,17 @@ const ProductInfo = ({ product }: ProductInfoProps) => {
                     />
                   ))}
                 </div>
-                <span className="text-sm text-gray-500">
-                  {count === 0
-                    ? "(no reviews yet)"
-                    : `(${avg.toFixed(1)} · ${count} review${count === 1 ? "" : "s"})`}
-                </span>
-              </>
+                {count === 0 ? (
+                  <span className="text-sm text-gray-500">No reviews yet</span>
+                ) : (
+                  <span className="text-sm text-gray-500">
+                    <span className="font-semibold text-gray-900">{avg.toFixed(1)}</span>
+                    <span className="ml-1 underline decoration-gray-300 underline-offset-2 group-hover:text-orange-600 group-hover:decoration-orange-300">
+                      {count} review{count === 1 ? "" : "s"}
+                    </span>
+                  </span>
+                )}
+              </button>
             );
           })()}
 
@@ -166,8 +180,22 @@ const ProductInfo = ({ product }: ProductInfoProps) => {
         </span>
       </div>
 
-      <p className="text-gray-700 leading-relaxed">
+      <p className="text-gray-700 leading-relaxed line-clamp-4">
         {product?.description || "No description available."}
+      </p>
+
+      <p
+        className={`inline-flex items-center gap-2 text-sm font-medium ${
+          outOfStock ? "text-rose-600" : stock <= 10 ? "text-amber-600" : "text-emerald-600"
+        }`}
+      >
+        <span className="relative flex h-2.5 w-2.5">
+          {!outOfStock && (
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-current opacity-40" />
+          )}
+          <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-current" />
+        </span>
+        {outOfStock ? "Out of stock" : stock <= 10 ? `Only ${stock} left. Order soon` : "In stock, ready to ship"}
       </p>
 
       <div className="flex flex-col sm:flex-row gap-4 pt-4">
@@ -176,7 +204,7 @@ const ProductInfo = ({ product }: ProductInfoProps) => {
             onClick={() => setQuantity(Math.max(1, quantity - 1))}
             disabled={quantity <= 1}
             aria-label="Decrease quantity"
-            className="w-12 h-full flex items-center justify-center text-gray-600 hover:bg-gray-100 transition-colors"
+            className="w-12 h-full flex items-center justify-center text-gray-600 hover:bg-gray-100 transition-colors disabled:opacity-40 disabled:hover:bg-transparent"
           >
             <Minus className="h-4 w-4" />
           </button>
@@ -184,9 +212,10 @@ const ProductInfo = ({ product }: ProductInfoProps) => {
             {quantity}
           </span>
           <button
-            onClick={() => setQuantity(quantity + 1)}
+            onClick={() => setQuantity(Math.min(maxQty, quantity + 1))}
+            disabled={quantity >= maxQty || outOfStock}
             aria-label="Increase quantity"
-            className="w-12 h-full flex items-center justify-center text-gray-600 hover:bg-gray-100 transition-colors"
+            className="w-12 h-full flex items-center justify-center text-gray-600 hover:bg-gray-100 transition-colors disabled:opacity-40 disabled:hover:bg-transparent"
           >
             <Plus className="h-4 w-4" />
           </button>
@@ -201,9 +230,9 @@ const ProductInfo = ({ product }: ProductInfoProps) => {
             }
             onClick={() => handleAddToCart()}
             isLoading={isAddingToCart}
-            isDisabled={isAddingToCart}
+            isDisabled={isAddingToCart || outOfStock}
           >
-            {isAddedToCart ? "Added to Cart" : "Add to Cart"}
+            {outOfStock ? "Sold out" : isAddedToCart ? "Added to Cart" : "Add to Cart"}
           </Button>
 
           <Button
@@ -211,7 +240,7 @@ const ProductInfo = ({ product }: ProductInfoProps) => {
             className="h-12"
             variant="flat"
             onClick={handleBuyNow}
-            isDisabled={isAddingToCart}
+            isDisabled={isAddingToCart || outOfStock}
           >
             Buy Now
           </Button>
@@ -237,29 +266,30 @@ const ProductInfo = ({ product }: ProductInfoProps) => {
       </div>
 
       {product?.shop && (
-        <div className="flex items-center gap-4 p-4 bg-gray-50 rounded-lg mt-6">
-          <Image
-            src={product.shop.shopLogo || "/placeholder.svg?height=60&width=60"}
-            alt={product.shop.shopName || "Shop"}
-            width={60}
-            height={60}
-            className="rounded-full border border-gray-200"
-          />
-          <div className="flex-1">
-            <h3 className="font-medium">{product.shop.shopName}</h3>
-            <div className="flex items-center gap-1 text-sm text-gray-500">
-              <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
-              <span>4.8</span>
-            </div>
+        <div className="mt-6 flex items-center gap-4 rounded-2xl bg-gray-50 p-4 ring-1 ring-gray-100">
+          <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-full bg-white ring-1 ring-gray-200">
+            {product.shop.shopLogo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={product.shop.shopLogo}
+                alt={product.shop.shopName || "Shop"}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <Store className="h-6 w-6 text-orange-400" />
+            )}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-xs text-gray-500">Sold by</p>
+            <h3 className="truncate font-semibold text-gray-900">{product.shop.shopName}</h3>
+            <p className="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-emerald-700">
+              <BadgeCheck className="h-3.5 w-3.5" />
+              Verified seller
+            </p>
           </div>
           <Link href={`/shops/${product.shopId}`}>
-            <Button
-              color="primary"
-              variant="flat"
-              size="sm"
-              startContent={<Store size={16} />}
-            >
-              Visit Store
+            <Button color="primary" variant="flat" size="sm" startContent={<Store size={16} />}>
+              Visit store
             </Button>
           </Link>
         </div>

@@ -25,7 +25,11 @@ export const getAllProduct = async (query: TQueryParam[]) => {
     });
     return data;
   } catch (error: any) {
-    return error.response.data;
+    // Throw so react-query retries and the UI can show a real error state,
+    // instead of treating a failed request as "no products".
+    throw new Error(
+      error?.response?.data?.message ?? error?.message ?? "Could not load products",
+    );
   }
 };
 
