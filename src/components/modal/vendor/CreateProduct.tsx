@@ -31,7 +31,7 @@ import { TbFidgetSpinner } from "react-icons/tb";
 import { useGetAllCategory } from "@/src/hooks/category";
 import { useQueryClient } from "@tanstack/react-query";
 
-export default function CreateProduct() {
+export default function CreateProduct({ trigger }: { trigger?: (open: () => void) => React.ReactNode } = {}) {
   const { isOpen, onOpen, onOpenChange, onClose } = useDisclosure();
   const [images, setImages] = useState<File[]>([]);
   const { mutate: createProduct, isPending, isSuccess } = useCreateProduct();
@@ -101,14 +101,18 @@ export default function CreateProduct() {
 
   return (
     <>
-      <Button
-        onPress={onOpen}
-        color="primary"
-        startContent={<TbShoppingBag />}
-        className="font-medium"
-      >
-        Create Product
-      </Button>
+      {trigger ? (
+        trigger(onOpen)
+      ) : (
+        <Button
+          onPress={onOpen}
+          color="primary"
+          startContent={<TbShoppingBag />}
+          className="font-medium"
+        >
+          Create Product
+        </Button>
+      )}
 
       <Modal
         size="2xl"

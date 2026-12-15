@@ -1,4 +1,5 @@
 "use client";
+import type React from "react";
 import {
   Modal,
   ModalContent,
@@ -20,7 +21,13 @@ import Image from "next/image";
 import { useGetMyShop, useUpdateMyShop } from "@/src/hooks/shop";
 import { TbFidgetSpinner } from "react-icons/tb";
 
-export default function UpdateShop({ shop }: { shop: IShop }) {
+export default function UpdateShop({
+  shop,
+  trigger,
+}: {
+  shop: IShop;
+  trigger?: (open: () => void) => React.ReactNode;
+}) {
   const { isOpen, onOpen, onOpenChange, onClose } = useDisclosure();
   const { refetch } = useGetMyShop();
   const { mutate: updateMyShop, isPending, isSuccess } = useUpdateMyShop();
@@ -78,15 +85,19 @@ export default function UpdateShop({ shop }: { shop: IShop }) {
 
   return (
     <>
-      <Tooltip content="Edit Shop Details">
-        <button
-          onClick={onOpen}
-          className="text-lg text-default-400 cursor-pointer active:opacity-50 hover:text-primary transition-colors duration-200"
-          aria-label="Edit shop"
-        >
-          <EditIcon />
-        </button>
-      </Tooltip>
+      {trigger ? (
+        trigger(onOpen)
+      ) : (
+        <Tooltip content="Edit Shop Details">
+          <button
+            onClick={onOpen}
+            className="text-lg text-default-400 cursor-pointer active:opacity-50 hover:text-primary transition-colors duration-200"
+            aria-label="Edit shop"
+          >
+            <EditIcon />
+          </button>
+        </Tooltip>
+      )}
 
       <Modal
         isOpen={isOpen}

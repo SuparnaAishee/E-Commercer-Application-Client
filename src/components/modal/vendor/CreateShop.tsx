@@ -1,4 +1,5 @@
 "use client";
+import type React from "react";
 import {
   Modal,
   ModalContent,
@@ -18,7 +19,7 @@ import Image from "next/image";
 import { useCreateMyShop, useGetMyShop } from "@/src/hooks/shop";
 import { TbFidgetSpinner } from "react-icons/tb";
 
-export default function CreateShop() {
+export default function CreateShop({ trigger }: { trigger?: (open: () => void) => React.ReactNode } = {}) {
   const { isOpen, onOpen, onOpenChange, onClose } = useDisclosure();
   const { refetch } = useGetMyShop();
   const { mutate: createMyShop, isSuccess, isPending } = useCreateMyShop();
@@ -69,14 +70,18 @@ export default function CreateShop() {
 
   return (
     <>
-      <Button
-        onPress={onOpen}
-        className="default_btn bg-orange-500 text-white shadow-md hover:shadow-lg transition-all duration-300"
-        endContent={<PlusIcon />}
-        size="lg"
-      >
-        Create a Shop
-      </Button>
+      {trigger ? (
+        trigger(onOpen)
+      ) : (
+        <Button
+          onPress={onOpen}
+          className="default_btn bg-orange-500 text-white shadow-md hover:shadow-lg transition-all duration-300"
+          endContent={<PlusIcon />}
+          size="lg"
+        >
+          Create a Shop
+        </Button>
+      )}
       <Modal
         isOpen={isOpen}
         onOpenChange={onOpenChange}

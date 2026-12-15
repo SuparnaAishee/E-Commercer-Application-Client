@@ -176,43 +176,44 @@ const AdminSidebar = () => {
           open ? "translate-x-0" : "-translate-x-full"
         } lg:translate-x-0`}
       >
-        {/* Profile header */}
-        <div className="shrink-0 px-5 pt-6 pb-5 bg-gradient-to-br from-orange-500 to-orange-400 text-white relative">
-          <button
-            onClick={() => setOpen(false)}
-            className="lg:hidden absolute top-3 right-3 p-1.5 rounded-lg bg-white/15 hover:bg-white/25 transition-colors"
-            aria-label="Close menu"
-          >
-            <X className="w-4 h-4 text-white" />
-          </button>
-          <div className="flex items-center gap-3">
+        {/* Brand + profile */}
+        <div className="shrink-0 px-4 pt-5 pb-4 border-b border-gray-100">
+          <div className="flex items-center justify-between px-1">
+            <Link href="/" className="text-lg font-bold tracking-tight text-gray-900">
+              Dokan<span className="text-orange-500">Xpress</span>
+            </Link>
+            <button
+              onClick={() => setOpen(false)}
+              className="lg:hidden p-1.5 rounded-lg hover:bg-gray-100 transition-colors"
+              aria-label="Close menu"
+            >
+              <X className="w-4 h-4 text-gray-500" />
+            </button>
+          </div>
+          <div className="mt-4 flex items-center gap-3 rounded-xl bg-gradient-to-br from-gray-900 to-gray-800 p-3 text-white">
             <div className="relative shrink-0">
               {user?.profilePhoto ? (
                 <Image
-                  height={56}
-                  width={56}
+                  height={40}
+                  width={40}
                   src={user.profilePhoto}
                   alt={user?.name || "Admin"}
-                  className="rounded-full w-14 h-14 object-cover ring-2 ring-white/40"
+                  className="rounded-full w-10 h-10 object-cover ring-2 ring-white/20"
                 />
               ) : (
-                <div className="w-14 h-14 rounded-full bg-white/20 flex items-center justify-center ring-2 ring-white/40">
-                  <UserIcon className="h-6 w-6 text-white" />
+                <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center ring-2 ring-white/20">
+                  <ShieldCheck className="h-5 w-5 text-orange-400" />
                 </div>
               )}
+              <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-emerald-400 ring-2 ring-gray-900" />
             </div>
             <div className="flex flex-col min-w-0">
-              <span className="text-[11px] uppercase tracking-wider text-white/80 font-medium">
-                Welcome back
+              <h4 className="font-semibold text-sm truncate">{user?.name || "Administrator"}</h4>
+              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-orange-300">
+                <ShieldCheck className="w-3 h-3" />
+                Admin console
               </span>
-              <h4 className="font-semibold text-base truncate">
-                {user?.name || "Administrator"}
-              </h4>
             </div>
-          </div>
-          <div className="mt-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-sm text-[11px] font-medium">
-            <ShieldCheck className="w-3 h-3" />
-            <span>{user?.role || "ADMIN"}</span>
           </div>
         </div>
 

@@ -67,10 +67,10 @@ const quickLinks = [
     description: "Manage listings",
   },
   {
-    label: "Order History",
+    label: "Orders",
     href: "/vendor/order-history",
     icon: ClipboardList,
-    description: "Past orders",
+    description: "Confirm & ship",
   },
 ];
 
@@ -83,6 +83,14 @@ const VendorHomePage = () => {
   const email = profile?.email || user?.email;
   const role = profile?.role || user?.role;
   const createdAt = profile?.createdAt || user?.createdAt;
+  const checklist = [
+    { label: "Photo", done: !!photo },
+    { label: "Phone", done: !!profile?.phone },
+    { label: "Address", done: !!profile?.address },
+    { label: "Store description", done: !!profile?.description },
+  ];
+  const doneCount = checklist.filter((c) => c.done).length;
+  const pct = Math.round(((doneCount + 2) / (checklist.length + 2)) * 100);
 
   return (
     <motion.div
@@ -130,6 +138,39 @@ const VendorHomePage = () => {
           <UpdateProfile />
         </div>
       </motion.header>
+
+      {/* Completeness */}
+      {doneCount < checklist.length && (
+        <motion.section
+          variants={itemVariants}
+          className="rounded-2xl bg-gradient-to-r from-orange-50 to-amber-50/40 ring-1 ring-orange-100 p-5 md:p-6 flex flex-col md:flex-row md:items-center gap-4"
+        >
+          <div className="flex-1">
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-sm font-semibold text-gray-900">
+                Your profile is {pct}% complete
+              </p>
+              <span className="text-xs font-medium text-orange-700 tabular-nums">
+                {doneCount + 2}/{checklist.length + 2}
+              </span>
+            </div>
+            <div className="mt-2 h-2 rounded-full bg-white ring-1 ring-orange-100 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-orange-500 transition-all"
+                style={{ width: `${pct}%` }}
+              />
+            </div>
+            <p className="mt-2 text-xs text-gray-600">
+              Add your{" "}
+              {checklist
+                .filter((c) => !c.done)
+                .map((c) => c.label.toLowerCase())
+                .join(", ")}{" "}
+              so customers know who they&apos;re buying from.
+            </p>
+          </div>
+        </motion.section>
+      )}
 
       {/* Profile details */}
       <motion.section
@@ -224,9 +265,13 @@ const Field = ({
     <dt className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1.5">
       {label}
     </dt>
-    <dd className="flex items-center gap-2 text-sm text-gray-900 font-medium">
+    <dd className="flex items-center gap-2 text-sm font-medium">
       {icon && <span className="text-gray-400">{icon}</span>}
-      <span className="break-all">{value || "—"}</span>
+      {value ? (
+        <span className="break-words text-gray-900">{value}</span>
+      ) : (
+        <span className="font-normal italic text-gray-400">Not added yet</span>
+      )}
     </dd>
   </div>
 );

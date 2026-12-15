@@ -33,7 +33,7 @@ import {
 import { useGetAllCategory } from "@/src/hooks/category";
 import { useQueryClient } from "@tanstack/react-query";
 
-export default function CreateFlashSale() {
+export default function CreateFlashSale({ trigger }: { trigger?: (open: () => void) => React.ReactNode } = {}) {
   const queryClient = useQueryClient();
   const { isOpen, onOpen, onOpenChange, onClose } = useDisclosure();
   const [sale_start_time, setSaleStartTime] = useState<DateValue | undefined>(
@@ -160,14 +160,18 @@ export default function CreateFlashSale() {
 
   return (
     <>
-      <Button
-        onPress={onOpen}
-        color="warning"
-        startContent={<TbDiscount />}
-        className="font-medium"
-      >
-        Add Flash Sale
-      </Button>
+      {trigger ? (
+        trigger(onOpen)
+      ) : (
+        <Button
+          onPress={onOpen}
+          color="warning"
+          startContent={<TbDiscount />}
+          className="font-medium"
+        >
+          Add Flash Sale
+        </Button>
+      )}
 
       <Modal
         size="2xl"

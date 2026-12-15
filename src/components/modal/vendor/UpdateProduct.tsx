@@ -26,7 +26,13 @@ import { useUser } from "@/src/context/user.provider";
 import { useQueryClient } from "@tanstack/react-query";
 import { TbFidgetSpinner } from "react-icons/tb";
 
-export default function UpdateProduct({ id }: { id: string }) {
+export default function UpdateProduct({
+  id,
+  trigger,
+}: {
+  id: string;
+  trigger?: (open: () => void) => React.ReactNode;
+}) {
   const { isOpen, onOpen, onOpenChange, onClose } = useDisclosure();
   const queryClient = useQueryClient();
   const { user } = useUser();
@@ -106,15 +112,19 @@ export default function UpdateProduct({ id }: { id: string }) {
 
   return (
     <>
-      <Tooltip content="Edit Product">
-        <button
-          onClick={onOpen}
-          className="text-lg text-default-400 cursor-pointer active:opacity-50 hover:text-primary transition-colors duration-200"
-          aria-label="Edit product"
-        >
-          <EditIcon />
-        </button>
-      </Tooltip>
+      {trigger ? (
+        trigger(onOpen)
+      ) : (
+        <Tooltip content="Edit Product">
+          <button
+            onClick={onOpen}
+            className="text-lg text-default-400 cursor-pointer active:opacity-50 hover:text-primary transition-colors duration-200"
+            aria-label="Edit product"
+          >
+            <EditIcon />
+          </button>
+        </Tooltip>
+      )}
 
       <Modal
         size="3xl"
