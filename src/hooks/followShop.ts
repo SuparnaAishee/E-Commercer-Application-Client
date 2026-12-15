@@ -8,9 +8,10 @@ export const useFollowShop = () => {
     mutationFn: async (payload) => await followShop(payload),
   });
 };
-export const useGetSingleFollowShop = (id: string) => {
+export const useGetSingleFollowShop = (id: string, enabled = true) => {
   return useQuery<any, Error, IResponse<IFollowShop>>({
     queryKey: ["single-follow-shop", id],
     queryFn: async () => await getSingleFollowShop(id),
+    enabled: enabled && !!id,
   });
 };

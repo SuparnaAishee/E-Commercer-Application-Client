@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo } from "react";
+import { useState } from "react";
 import Image from "next/image";
+import { usePathname, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
@@ -44,16 +45,19 @@ const formatJoin = (date?: string) => {
 const ShopCard = ({ shop }: { shop: ShopWithCounts }) => {
   const queryClient = useQueryClient();
   const { user } = useUser();
-  const { data: followedShop, refetch: refetchFollowed } =
-    useGetSingleFollowShop(shop?.id);
+  const router = useRouter();
+  const pathname = usePathname();
+  const isCustomer = user?.role === "USER";
+  const { data: followedShop } = useGetSingleFollowShop(shop?.id, isCustomer);
   const { mutate: toggleFollow, isPending } = useFollowShop();
 
-  const isFollowing = useMemo(
-    () => followedShop?.data?.shopId === shop?.id,
-    [followedShop, shop?.id],
-  );
+  const serverFollowing = followedShop?.data?.shopId === shop?.id;
+  // Local override after a click, so the button and count react instantly
+  // (the shop itself is server-rendered and won't refetch).
+  const [followingOverride, setFollowingOverride] = useState<boolean | null>(null);
+  const isFollowing = followingOverride ?? serverFollowing;
 
-  const followerCount =
+  const baseFollowers =
     shop.followerCount ??
     (shop as unknown as { follower?: unknown[] }).follower?.length ??
     0;
@@ -62,27 +66,41 @@ const ShopCard = ({ shop }: { shop: ShopWithCounts }) => {
     (shop as unknown as { products?: unknown[] }).products?.length ??
     0;
 
-  // Optimistic display: when the user toggles, show count ±1 immediately
-  const displayFollowers = isFollowing ? followerCount : followerCount;
+  // The server count already includes this user if they were following on load.
+  const displayFollowers = Math.max(
+    0,
+    baseFollowers +
+      (followingOverride === null ? 0 : Number(followingOverride) - Number(serverFollowing)),
+  );
 
   const handleFollow = () => {
     if (!user?.id) {
-      toast.error("Please login to follow this shop");
+      toast.info("Log in as a customer to follow shops");
+      router.push(`/login?redirect=${encodeURIComponent(pathname || "/shops")}`);
       return;
     }
+    if (!isCustomer) {
+      toast.error(
+        "Only customer accounts can follow shops. Use the demo Customer login to try it.",
+      );
+      return;
+    }
+    const next = !isFollowing;
+    setFollowingOverride(next);
     toggleFollow(
       { shopId: shop.id },
       {
         onSuccess(data) {
           if (data?.success) {
-            refetchFollowed();
-            queryClient.invalidateQueries({ queryKey: ["get-single-shop"] });
-            toast.success(data?.message ?? "Updated");
+            queryClient.invalidateQueries({ queryKey: ["stats-vendor"] });
+            toast.success(next ? `You're following ${shop.shopName}` : `Unfollowed ${shop.shopName}`);
           } else {
+            setFollowingOverride(!next);
             toast.error(data?.message ?? "Could not update");
           }
         },
         onError() {
+          setFollowingOverride(!next);
           toast.error("Could not update follow state");
         },
       },
